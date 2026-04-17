@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Quest: Grades 6-9</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        #game-container {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+            color: #444;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        #problem {
+            font-size: 2.5rem;
+            margin: 1.5rem 0;
+            color: #1a1a1a;
+        }
+        input {
+            font-size: 1.5rem;
+            padding: 12px;
+            width: 120px;
+            border: 2px solid #cbd5e0;
+            border-radius: 8px;
+            text-align: center;
+            outline: none;
+        }
+        input:focus { border-color: #4a90e2; }
+        button {
+            font-size: 1.2rem;
+            padding: 12px 24px;
+            background-color: #3182ce;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background-color: #2b6cb0; }
+        #feedback {
+            margin-top: 1.5rem;
+            min-height: 1.5rem;
+            font-weight: 600;
+        }
+        .correct { color: #38a169; }
+        .incorrect { color: #e53e3e; }
+        .level-label { color: #718096; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div class="stats">
+        <span>Level <span id="level-num">1</span></span>
+        <span>Score: <span id="score-val">0</span></span>
+    </div>
+    
+    <div class="level-label" id="curriculum-topic">Loading Topic...</div>
+    <div id="problem">...</div>
+    
+    <div style="margin-top: 20px;">
+        <input type="number" id="answer-input" placeholder="Value">
+        <button onclick="checkAnswer()">Submit</button>
+    </div>
+    
+    <div id="feedback"></div>
+</div>
+
+<script>
+    let currentLevel = 1;
+    let score = 0;
+    let correctAnswer = 0;
+
+    const curriculum = [
+        { name: "Grade 6: Rational Numbers", logic: () => {
+            let a = Math.floor(Math.random() * 20) + 5;
+            let b = Math.floor(Math.random() * 20) + 5;
+            let op = Math.random() > 0.5 ? '+' : '-';
+            return { q: `${a} ${op} ${b}`, a: eval(`${a}${op}${b}`) };
+        }},
+        { name: "Grade 7: Integer Operations", logic: () => {
+            let a = Math.floor(Math.random() * 30) - 15;
+            let b = Math.floor(Math.random() * 30) - 15;
+            return { q: `(${a}) + (${b})`, a: a + b };
+        }},
+        { name: "Grade 8: Algebraic Expressions", logic: () => {
+            let x = Math.floor(Math.random() * 12) + 2;
+            let coeff = Math.floor(Math.random() * 8) + 2;
+            let product = x * coeff;
+            return { q: `${coeff}x = ${product} (Find x)`, a: x };
+        }},
+        { name: "Grade 9: Multi-Step Equations", logic: () => {
+            let x = Math.floor(Math.random() * 10) + 1;
+            let a = Math.floor(Math.random() * 5) + 2;
+            let b = Math.floor(Math.random() * 15) + 1;
+            let result = (a * x) + b;
+            return { q: `${a}x + ${b} = ${result} (Find x)`, a: x };
+        }}
+    ];
+
+    function nextQuestion() {
+        const stage = curriculum[currentLevel - 1];
+        const data = stage.logic();
+        document.getElementById('problem').innerText = data.q;
+        document.getElementById('curriculum-topic').innerText = stage.name;
+        correctAnswer = data.a;
+        document.getElementById('feedback').innerText = "";
+    }
+
+    function checkAnswer() {
+        const input = document.getElementById('answer-input');
+        const feedback = document.getElementById('feedback');
+        const userVal = parseFloat(input.value);
+
+        if (userVal === correctAnswer) {
+            score += 10;
+            feedback.className = "correct";
+            feedback.innerText = "Excellent! Moving to next problem.";
+            
+            if (score % 40 === 0 && currentLevel < 4) {
+                currentLevel++;
+                document.getElementById('level-num').innerText = currentLevel;
+                feedback.innerText = "Level Up! Difficulty increased.";
+            }
+        } else {
+            feedback.className = "incorrect";
+            feedback.innerText = `Incorrect. The correct value was ${correctAnswer}.`;
+        }
+
+        document.getElementById('score-val').innerText = score;
+        input.value = "";
+        setTimeout(nextQuestion, 1500);
+    }
+
+    // Initialize
+    nextQuestion();
+
+    // Event listener for Enter Key
+    document.getElementById('answer-input').addEventListener("keypress", (e) => {
+        if (e.key === "Enter") checkAnswer();
+    });
+</script>
+
+</body>
+</html>
